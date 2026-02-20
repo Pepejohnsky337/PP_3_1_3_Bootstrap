@@ -31,7 +31,6 @@
     </style>
 </head>
 <body>
-<!-- Верхняя панель с информацией о пользователе и кнопкой Logout -->
 <div class="bg-dark text-white py-2 px-4 d-flex justify-content-between align-items-center">
     <div th:with="sortedRoleNames=${#lists.sort(currentUser.roles.![name])}">
         <span th:text="${currentUser.email} + ' with roles: ' + ${#strings.listJoin(sortedRoleNames.![#strings.replace(#this, 'ROLE_', '')], ', ')}"></span>
@@ -43,16 +42,13 @@
 
 <div class="container-fluid mt-3">
     <div class="row">
-        <!-- Левое меню с ролями -->
         <div class="col-md-2">
             <div class="role-menu">
                 <h5>Select role:</h5>
-                <!-- Пункт Admin, если у пользователя есть роль ADMIN -->
                 <div th:if="${#lists.contains(currentUser.roles.![name], 'ROLE_ADMIN')}"
                      class="role-item" th:classappend="${isAdminPage} ? 'active' : ''">
                     <a th:href="@{/admin/}" th:text="Admin"></a>
                 </div>
-                <!-- Пункт User, если у пользователя есть роль USER -->
                 <div th:if="${#lists.contains(currentUser.roles.![name], 'ROLE_USER')}"
                      class="role-item" th:classappend="${isUserPage} ? 'active' : ''">
                     <a th:href="@{/user/}" th:text="User"></a>
@@ -60,7 +56,6 @@
             </div>
         </div>
 
-        <!-- Основной контент -->
         <div class="col-md-10">
             <h1 class="text-center mb-4">User-information page</h1>
 
@@ -82,7 +77,6 @@
                     <td th:text="${user.age}"></td>
                     <td th:text="${user.email}"></td>
                     <td>
-                        <!-- Отображение ролей без префикса ROLE_, отсортированы -->
                         <span th:each="roleName : ${#lists.sort(user.roles.![name])}"
                               th:text="${#strings.replace(roleName, 'ROLE_', '')} + ' '"></span>
                     </td>
