@@ -57,4 +57,17 @@ public class UserDaoImpl implements UserDao {
     public void editUser(User user) {
         entityManager.merge(user);
     }
+
+    @Override
+    public User findByEmail(String email) {
+        return entityManager.createQuery(
+                        "SELECT u FROM User u JOIN FETCH u.roles WHERE u.email = :email", User.class)
+                .setParameter("email", email)
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
+    }
 }
+
+
+

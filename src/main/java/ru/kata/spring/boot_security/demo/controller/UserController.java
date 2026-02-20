@@ -16,6 +16,9 @@ public class UserController {
     public String getUserPage(Authentication authentication, Model model) {
         User user = (User) authentication.getPrincipal();
         model.addAttribute("user", user);
+        model.addAttribute("currentUser", user);
+        model.addAttribute("isUserPage", true);
+        model.addAttribute("isAdminPage", false);
         return "user/user";
     }
 }

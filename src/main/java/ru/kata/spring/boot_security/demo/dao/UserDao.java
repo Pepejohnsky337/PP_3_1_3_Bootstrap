@@ -11,4 +11,5 @@ public interface UserDao {
     void editUser(User user);
     User findById(Long id);
     User findByUsername(String username);
+    User findByEmail(String email);
 }

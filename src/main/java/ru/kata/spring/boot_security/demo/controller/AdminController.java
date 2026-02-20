@@ -1,16 +1,17 @@
 package ru.kata.spring.boot_security.demo.controller;
 
 import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-
 import ru.kata.spring.boot_security.demo.model.User;
 import ru.kata.spring.boot_security.demo.service.RoleService;
 import ru.kata.spring.boot_security.demo.service.UserService;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/admin")
@@ -25,42 +26,58 @@ public class AdminController {
     }
 
     @GetMapping("/")
-    public String getAllUsers(Model model) {
-        List<User> users = userService.getUsers();
+    public String getAllUsers(Authentication authentication, Model model) {
+        User currentUser = (User) authentication.getPrincipal();
+        model.addAttribute("currentUser", currentUser);
+        model.addAttribute("isAdminPage", true);
+        model.addAttribute("isUserPage", false);
+
+        List<User> allUsers = userService.getUsers();
+
+        List<User> admins = allUsers.stream()
+                .filter(u -> u.getRoles().stream().anyMatch(r -> r.getName().equals("ROLE_ADMIN")))
+                .collect(Collectors.toList());
+
+        List<User> users = allUsers.stream()
+                .filter(u -> u.getRoles().stream().anyMatch(r -> r.getName().equals("ROLE_USER")))
+                .collect(Collectors.toList());
+
+        model.addAttribute("allUsers", allUsers);
+        model.addAttribute("admins", admins);
         model.addAttribute("users", users);
+        model.addAttribute("allRoles", roleService.findAll());
+        model.addAttribute("newUser", new User());
+        model.addAttribute("editUser", new User());
+
         return "admin/users";
     }
 
-    @GetMapping("/new")
-    public String createUserForm(Model model) {
-        model.addAttribute("user", new User());
-        model.addAttribute("allRoles", roleService.findAll());
-        return "admin/adduser";
-    }
-
     @PostMapping
-    public String createUser(@ModelAttribute("user") @Valid User user, BindingResult bindingResult, Model model) {
+    public String createUser(@ModelAttribute("newUser") @Valid User user, BindingResult bindingResult,
+                             Authentication authentication, Model model) {
         if (bindingResult.hasErrors()) {
+            User currentUser = (User) authentication.getPrincipal();
+            model.addAttribute("currentUser", currentUser);
+            model.addAttribute("allUsers", userService.getUsers());
             model.addAttribute("allRoles", roleService.findAll());
-            return "admin/adduser";
+            return "admin/users";
         }
         userService.addUser(user);
         return "redirect:/admin/";
     }
 
-    @GetMapping("/edit")
-    public String editUserForm(@RequestParam("id") Long id, Model model) {
-        User user = userService.prepareUserForEdit(id);
-        model.addAttribute("user", user);
-        model.addAttribute("allRoles", roleService.findAll());
-        return "admin/edituser";
-    }
 
     @PostMapping("/edit")
-    public String editUser(@ModelAttribute("user") @Valid User user, BindingResult bindingResult, Model model) {
+    public String editUser(@ModelAttribute("editUser") @Valid User user, BindingResult bindingResult,
+                           Authentication authentication, Model model) {
         if (bindingResult.hasErrors()) {
+            User currentUser = (User) authentication.getPrincipal();
+            model.addAttribute("currentUser", currentUser);
+            model.addAttribute("isAdminPage", true);
+            model.addAttribute("isUserPage", false);
+            model.addAttribute("allUsers", userService.getUsers());
             model.addAttribute("allRoles", roleService.findAll());
-            return "admin/edituser";
+            return "admin/users";
         }
         userService.editUser(user);
         return "redirect:/admin/";
