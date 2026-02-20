@@ -67,16 +67,25 @@ public class UserServiceImpl implements UserService {
         if (user == null) {
             throw new IllegalArgumentException("User cannot be null");
         }
+        User existing = findById(user.getId());
+        if (existing == null) {
+            throw new RuntimeException("User not found");
+        }
+        existing.setFirstName(user.getFirstName());
+        existing.setLastName(user.getLastName());
+        existing.setAge(user.getAge());
+        existing.setEmail(user.getEmail());
+
+        if (user.getPassword() != null && !user.getPassword().isEmpty()) {
+            existing.setPassword(passwordEncoder.encode(user.getPassword()));
+        }
+
         if (user.getRoleIds() != null) {
-            user.setRoles(getRolesByIds(user.getRoleIds()));
+            Set<Role> newRoles = getRolesByIds(user.getRoleIds());
+            existing.setRoles(newRoles);
         }
-        if (user.getPassword() == null || user.getPassword().isEmpty()) {
-            User existing = findById(user.getId());
-            user.setPassword(existing.getPassword());
-        } else {
-            user.setPassword(passwordEncoder.encode(user.getPassword()));
-        }
-        userDao.editUser(user);
+
+        userDao.editUser(existing);
     }
 
     @Override
