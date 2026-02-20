@@ -77,6 +77,7 @@ public class AdminController {
             model.addAttribute("isUserPage", false);
             model.addAttribute("allUsers", userService.getUsers());
             model.addAttribute("allRoles", roleService.findAll());
+
             return "admin/users";
         }
         userService.editUser(user);
