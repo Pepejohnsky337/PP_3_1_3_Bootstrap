@@ -6,12 +6,13 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+
 import ru.kata.spring.boot_security.demo.model.User;
 import ru.kata.spring.boot_security.demo.service.RoleService;
 import ru.kata.spring.boot_security.demo.service.UserService;
 
 import java.util.List;
-import java.util.stream.Collectors;
+
 
 @Controller
 @RequestMapping("/admin")
@@ -33,14 +34,8 @@ public class AdminController {
         model.addAttribute("isUserPage", false);
 
         List<User> allUsers = userService.getUsers();
-
-        List<User> admins = allUsers.stream()
-                .filter(u -> u.getRoles().stream().anyMatch(r -> r.getName().equals("ROLE_ADMIN")))
-                .collect(Collectors.toList());
-
-        List<User> users = allUsers.stream()
-                .filter(u -> u.getRoles().stream().anyMatch(r -> r.getName().equals("ROLE_USER")))
-                .collect(Collectors.toList());
+        List<User> admins = userService.getAdmins(allUsers);
+        List<User> users = userService.getRegularUsers(allUsers);
 
         model.addAttribute("allUsers", allUsers);
         model.addAttribute("admins", admins);

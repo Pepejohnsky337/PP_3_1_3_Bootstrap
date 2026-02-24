@@ -19,8 +19,7 @@ public class WebSecurityConfig {
     private final UserDetailsService userDetailsService;
     private final LoginSuccessHandler loginSuccessHandler;
 
-    public WebSecurityConfig(UserDetailsService userDetailsService,
-                             LoginSuccessHandler loginSuccessHandler) {
+    public WebSecurityConfig(UserDetailsService userDetailsService, LoginSuccessHandler loginSuccessHandler) {
         this.userDetailsService = userDetailsService;
         this.loginSuccessHandler = loginSuccessHandler;
     }

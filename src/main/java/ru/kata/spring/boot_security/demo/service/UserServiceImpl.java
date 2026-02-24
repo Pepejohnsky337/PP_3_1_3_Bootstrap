@@ -99,13 +99,16 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User prepareUserForEdit(Long id) {
-        User user = findById(id);
-        if (user != null && user.getRoles() != null) {
-            user.setRoleIds(user.getRoles().stream()
-                    .map(Role::getId)
-                    .collect(Collectors.toList()));
-        }
-        return user;
+    public List<User> getAdmins(List<User> allUsers) {
+        return allUsers.stream()
+                .filter(u -> u.getRoles().stream().anyMatch(r -> r.getName().equals("ROLE_ADMIN")))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<User> getRegularUsers(List<User> allUsers) {
+        return allUsers.stream()
+                .filter(u -> u.getRoles().stream().anyMatch(r -> r.getName().equals("ROLE_USER")))
+                .collect(Collectors.toList());
     }
 }
